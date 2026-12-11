@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.firmly.core.presentation.components.ContractorCard
 import com.example.firmly.core.presentation.components.FirmlyTopAppBar
+import com.example.firmly.core.presentation.components.NoDataPlaceholder
 import com.example.firmly.core.presentation.navigation.TopLevelDestination
 import com.example.firmly.core.presentation.util.ObserveAsEvents
 import com.example.firmly.core.presentation.util.toString
@@ -124,6 +125,13 @@ private fun SearchListScreen(
                 ) {
                     CircularProgressIndicator()
                 }
+            } else if (state.endReached && state.contractors.isEmpty()) {
+                // The search finished and found nothing.
+                NoDataPlaceholder(
+                    modifier = Modifier
+                        .padding(padding)
+                        .fillMaxSize()
+                )
             } else {
                 LazyColumn(
                     state = listState,

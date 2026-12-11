@@ -144,7 +144,7 @@ class SearchListViewModel(
 
     private fun search() {
         viewModelScope.launch {
-            state = state.copy(isLoading = true, page = FIRST_PAGE)
+            state = state.copy(isLoading = true, page = FIRST_PAGE, endReached = false)
             val result = remoteContractorDataSource.getContractorList(
                 state.queryParameters.copy(page = FIRST_PAGE.toString()).toMap()
             )
