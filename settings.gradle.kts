@@ -21,4 +21,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "firmly"
 include(":app")
+include(":server")
  
