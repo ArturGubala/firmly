@@ -73,7 +73,7 @@ object QueryValidator {
 
         val params = mutableListOf<Pair<String, String>>()
         for ((name, values) in parameters) {
-            val rule = rules[name] ?: return QueryValidation.Invalid("unknown parameter '${name.take(40)}'")
+            val rule = rules[name] ?: return QueryValidation.Invalid("unknown parameter '${name.safeForLog()}'")
             if (values.size > MAX_VALUES_PER_PARAMETER) {
                 return QueryValidation.Invalid("too many values for '$name'")
             }
@@ -86,3 +86,6 @@ object QueryValidator {
         return QueryValidation.Valid(CeidgQuery(endpoint, params))
     }
 }
+
+/** Parameter names come from the client: keep them short and free of characters that could forge log lines. */
+private fun String.safeForLog(): String = filter { it.isLetterOrDigit() || it == '_' }.take(40)

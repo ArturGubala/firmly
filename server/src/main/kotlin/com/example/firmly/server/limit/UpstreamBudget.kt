@@ -52,10 +52,15 @@ class UpstreamBudget(
         return Decision.Granted
     }
 
-    /** CEIDG answered 429 anyway (e.g. the token is also used elsewhere): stop calling it for a while. */
+    /**
+     * CEIDG answered 429 anyway (e.g. the token is also used elsewhere): stop calling it for a while.
+     * Returns how long until calls are allowed again.
+     */
     @Synchronized
-    fun onUpstreamRateLimited() {
-        blockedUntil = maxOf(blockedUntil, clock() + config.cooldownAfterUpstream429.inWholeMilliseconds)
+    fun onUpstreamRateLimited(): Duration {
+        val now = clock()
+        blockedUntil = maxOf(blockedUntil, now + config.cooldownAfterUpstream429.inWholeMilliseconds)
+        return (blockedUntil - now).milliseconds
     }
 
     private fun denied(waitMillis: Long): Decision.Denied =
