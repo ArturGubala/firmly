@@ -1,0 +1,17 @@
+# Caddy gets and renews the HTTPS certificate for API_DOMAIN automatically.
+#
+# No `log` directive on purpose: access logs would contain query strings,
+# which hold NIPs and names (personal data). The backend logs paths only.
+{$API_DOMAIN} {
+	encode gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		-Server
+	}
+
+	# Caddy replaces any X-Forwarded-For sent by the client with the real client IP,
+	# which the backend uses for its per-client rate limit.
+	reverse_proxy firmly-api:8080
+}

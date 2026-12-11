@@ -1,0 +1,46 @@
+# Firmly backend on a VPS: the Ktor proxy behind Caddy (HTTPS from Let's Encrypt).
+#
+#   cd deploy && docker compose up -d --build
+#
+# Settings and secrets live in deploy/.env (copy .env.example; never commit .env).
+services:
+  firmly-api:
+    build: ../server
+    image: firmly-api
+    restart: unless-stopped
+    env_file: .env
+    # Reachable only from Caddy inside the compose network, never directly from the internet.
+    expose:
+      - "8080"
+    mem_limit: 512m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - firmly-api
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      # Only the domain goes to Caddy; the CEIDG token stays in firmly-api.
+      API_DOMAIN: ${API_DOMAIN:?set API_DOMAIN in deploy/.env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+volumes:
+  caddy_data:
+  caddy_config:
