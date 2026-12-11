@@ -3,10 +3,10 @@ package com.example.firmly.search.presentation.search_list
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.core.text.isDigitsOnly
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.firmly.core.domain.contractor.ContractorQueryParameters
+import com.example.firmly.core.domain.contractor.FIRST_PAGE
 import com.example.firmly.core.domain.contractor.RemoteContractorDataSource
 import com.example.firmly.core.domain.contractor.toMap
 import com.example.firmly.core.domain.util.Result
@@ -101,7 +101,7 @@ class SearchListViewModel(
             }
 
             is SearchListAction.OnTaxNumberFieldEnter -> {
-                if (action.taxNumber.length <= 11 && action.taxNumber.isDigitsOnly()) {
+                if (action.taxNumber.length <= 11 && action.taxNumber.all(Char::isDigit)) {
                     state = state.copy(
                         queryParameters = ContractorQueryParameters(
                             name = state.queryParameters.name,
@@ -117,7 +117,7 @@ class SearchListViewModel(
             }
 
             is SearchListAction.OnBusinessRegistryNumberFieldEnter -> {
-                if (action.businessRegistryNumber.length <= 9 && action.businessRegistryNumber.isDigitsOnly()) {
+                if (action.businessRegistryNumber.length <= 9 && action.businessRegistryNumber.all(Char::isDigit)) {
                     state = state.copy(
                         queryParameters = ContractorQueryParameters(
                             name = state.queryParameters.name,
@@ -144,9 +144,9 @@ class SearchListViewModel(
 
     private fun search() {
         viewModelScope.launch {
-            state = state.copy(isLoading = true, page = 1)
+            state = state.copy(isLoading = true, page = FIRST_PAGE)
             val result = remoteContractorDataSource.getContractorList(
-                state.queryParameters.copy(page = "1").toMap()
+                state.queryParameters.copy(page = FIRST_PAGE.toString()).toMap()
             )
 
             when (result) {

@@ -1,5 +1,8 @@
 package com.example.firmly.core.domain.contractor
 
+/** CEIDG numbers result pages from 0: `page=1` is the second page. */
+const val FIRST_PAGE = 0
+
 data class ContractorQueryParameters(
     val name: String = "",
     val city: String = "",
