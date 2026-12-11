@@ -22,21 +22,25 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // The app talks only to our backend (:server), which holds the CEIDG token.
+    // URLs can be overridden in local.properties (API_BASE_URL_DEBUG / API_BASE_URL_RELEASE).
+    val localProperties = gradleLocalProperties(rootDir, providers)
+
     buildTypes {
         debug {
-            val apiKey = gradleLocalProperties(rootDir, providers).getProperty("API_KEY")
-            buildConfigField("String", "API_KEY", "\"$apiKey\"")
-            buildConfigField("String", "BASE_URL", "\"https://dane.biznes.gov.pl/api/ceidg/v3/\"")
+            // 10.0.2.2 is the host machine as seen from the Android emulator (./gradlew :server:run).
+            val baseUrl = localProperties.getProperty("API_BASE_URL_DEBUG") ?: "http://10.0.2.2:8080/v1/"
+            buildConfigField("String", "BASE_URL", "\"$baseUrl\"")
         }
         release {
-            val apiKey = gradleLocalProperties(rootDir, providers).getProperty("API_KEY")
+            // TODO: replace with the real domain of the backend before publishing.
+            val baseUrl = localProperties.getProperty("API_BASE_URL_RELEASE") ?: "https://api.firmly.invalid/v1/"
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            buildConfigField("String", "API_KEY", "\"$apiKey\"")
-            buildConfigField("String", "BASE_URL", "\"https://dane.biznes.gov.pl/api/ceidg/v3/\"")
+            buildConfigField("String", "BASE_URL", "\"$baseUrl\"")
             signingConfig = signingConfigs.getByName("debug")
         }
     }

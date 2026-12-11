@@ -27,6 +27,8 @@ suspend inline fun <reified T> responseToResult(
         }
         408 -> Result.Error(DataError.Network.REQUEST_TIMEOUT)
         429 -> Result.Error(DataError.Network.TOO_MANY_REQUESTS)
+        // Our backend answers 503 when CEIDG is down and it has nothing cached.
+        503 -> Result.Error(DataError.Network.SERVICE_UNAVAILABLE)
         in 500..599 -> Result.Error(DataError.Network.SERVER_ERROR)
         else -> Result.Error(DataError.Network.UNKNOWN)
     }
