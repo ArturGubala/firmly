@@ -8,7 +8,9 @@ sealed interface DataError: Error {
         SERVER_ERROR,
         SERIALIZATION,
         UNKNOWN,
-        SERVICE_UNAVAILABLE
+        SERVICE_UNAVAILABLE,
+        /** CEIDG has nothing for the query: it answers 204 No Content. */
+        NOT_FOUND
     }
 
     enum class Local: DataError {

@@ -106,7 +106,7 @@ class ContractorDetailViewModel(
                             contractor = null
                         )
                     }
-                    eventChannel.send(ContractorDetailEvent.Error(result.error.toString()))
+                    eventChannel.send(ContractorDetailEvent.Error(result.error))
                 }
                 is Result.Success -> {
                     val fetchedContractor = result.data.first()

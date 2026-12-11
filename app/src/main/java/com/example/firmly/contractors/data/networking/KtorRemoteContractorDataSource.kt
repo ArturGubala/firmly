@@ -17,22 +17,34 @@ class KtorRemoteContractorDataSource(
     private val httpClient: HttpClient
 ): RemoteContractorDataSource {
     override suspend fun getContractorList(queryParameters: Map<String, Any>): Result<List<ContractorListItem>, DataError.Network> {
-        return httpClient.get<MultipleContractorsResponse>(
+        val result = httpClient.get<MultipleContractorsResponse>(
             route = "/firmy",
             queryParameters
         ).map { multipleContractorsResponse ->
             multipleContractorsResponse.contractors.map { it.toContractorListItem() }
         }
+        // No match, or a page past the last one, is an empty result, not an error.
+        return if (result is Result.Error && result.error == DataError.Network.NOT_FOUND) {
+            Result.Success(emptyList())
+        } else {
+            result
+        }
     }
 
+    /** Never succeeds with an empty list: no company with [id] is [DataError.Network.NOT_FOUND]. */
     override suspend fun getContractor(id: String): Result<List<ContractorDetail>, DataError.Network> {
-        return httpClient.get<SingleContractorResponse>(
+        val result = httpClient.get<SingleContractorResponse>(
             route = "/firma",
             queryParameters = mapOf("ids" to id)
         ).map { singleContractorResponse ->
             singleContractorResponse.contractor.map { contractor ->
                 contractor.toContractorDetail()
             }
+        }
+        return if (result is Result.Success && result.data.isEmpty()) {
+            Result.Error(DataError.Network.NOT_FOUND)
+        } else {
+            result
         }
     }
 }

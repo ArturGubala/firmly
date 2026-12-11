@@ -67,7 +67,7 @@ class SearchDetailViewModel(
                             contractor = null
                         )
                     }
-                    eventChannel.send(SearchDetailEvent.Error(result.error.toString()))
+                    eventChannel.send(SearchDetailEvent.Error(result.error))
                 }
                 is Result.Success -> {
                     _state.update {
@@ -119,7 +119,7 @@ class SearchDetailViewModel(
 
                 when(result) {
                     is Result.Error -> {
-                        eventChannel.send(SearchDetailEvent.Error(result.error.toString()))
+                        eventChannel.send(SearchDetailEvent.Error(result.error))
                     }
                     is Result.Success -> {
                         if (!contractor.temporary){

@@ -18,6 +18,8 @@ suspend inline fun <reified T> responseToResult(
     }
 
     return when(response.status.value) {
+        // CEIDG, and our backend after it, answers 204 with an empty body when nothing matches.
+        204 -> Result.Error(DataError.Network.NOT_FOUND)
         in 200..299 -> {
             try {
                 Result.Success(response.body<T>())

@@ -1,19 +1,31 @@
 package com.example.firmly.search.presentation.search_list
 
+import com.example.firmly.contractors.data.networking.KtorRemoteContractorDataSource
+import com.example.firmly.core.data.networking.HttpClientFactory
 import com.example.firmly.core.domain.contractor.ContractorDetail
 import com.example.firmly.core.domain.contractor.ContractorListItem
 import com.example.firmly.core.domain.contractor.RemoteContractorDataSource
 import com.example.firmly.core.domain.util.DataError
 import com.example.firmly.core.domain.util.Result
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respond
+import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.util.concurrent.CopyOnWriteArrayList
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SearchListViewModelTest {
@@ -56,6 +68,26 @@ class SearchListViewModelTest {
 
         assertEquals(listOf("0", "1"), dataSource.requests.map { it["page"] })
         assertEquals(26, viewModel.state.contractors.size)
+    }
+
+    @Test
+    fun `search with no match (204 from the backend) shows no error`() = runBlocking {
+        val noContent = MockEngine { respond("", HttpStatusCode.NoContent) }
+        val viewModel = SearchListViewModel(KtorRemoteContractorDataSource(HttpClientFactory.create(noContent) { null }))
+        // MockEngine answers on its own thread.
+        val events = CopyOnWriteArrayList<SearchListEvent>()
+        val collector = launch(Dispatchers.Unconfined) { viewModel.events.toList(events) }
+
+        viewModel.onAction(SearchListAction.OnNameFieldEnter("nieistniejąca firma"))
+        viewModel.onAction(SearchListAction.OnSearchContractorClick)
+        // An error ends in an event, an empty result in endReached: wait for either.
+        withTimeout(5_000) {
+            while (events.isEmpty() && !(viewModel.state.endReached && !viewModel.state.isLoading)) delay(10)
+        }
+        collector.cancel()
+
+        assertEquals(emptyList<SearchListEvent>(), events.toList())
+        assertTrue(viewModel.state.contractors.isEmpty())
     }
 
     private fun contractor(id: String) = ContractorListItem(

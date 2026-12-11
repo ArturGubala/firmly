@@ -14,6 +14,7 @@ fun DataError.toString(context: Context): String {
         DataError.Network.SERIALIZATION -> R.string.error_serialization
         DataError.Network.UNKNOWN -> R.string.error_unknown
         DataError.Network.SERVICE_UNAVAILABLE -> R.string.error_service_unavailable
+        DataError.Network.NOT_FOUND -> R.string.error_not_found
     }
     return context.getString(resId)
 }

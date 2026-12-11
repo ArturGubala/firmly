@@ -25,6 +25,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.firmly.core.presentation.components.DetailScreenContent
 import com.example.firmly.core.presentation.components.FirmlyTopAppBar
 import com.example.firmly.core.presentation.util.ObserveAsEvents
+import com.example.firmly.core.presentation.util.toString
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -43,7 +44,7 @@ internal fun SearchDetailRoute(
             is SearchDetailEvent.Error -> {
                 Toast.makeText(
                     context,
-                    event.error,
+                    event.error.toString(context),
                     Toast.LENGTH_LONG
                 ).show()
             }
