@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hierarchy
 import com.example.firmly.contractors.data.di.contractorModule
+import com.example.firmly.core.appcheck.AppCheck
 import com.example.firmly.contractors.di.contractorViewModelModule
 import com.example.firmly.core.database.di.databaseModule
 import com.example.firmly.core.datastore.di.dataStoreModule
@@ -45,6 +46,7 @@ import org.koin.core.context.startKoin
 class FirmlyCore: Application() {
     override fun onCreate() {
         super.onCreate()
+        AppCheck.install(this)
         startKoin {
             androidLogger()
             androidContext(this@FirmlyCore)

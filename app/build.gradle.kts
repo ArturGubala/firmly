@@ -8,6 +8,13 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
+// Firebase (App Check) is configured by app/google-services.json from the Firebase console.
+// Without it the app still builds and runs, just without App Check (fine against a local
+// backend started with APPCHECK_ENFORCE=false).
+if (file("google-services.json").exists()) {
+    apply(plugin = libs.plugins.google.services.get().pluginId)
+}
+
 android {
     namespace = "com.example.firmly"
     compileSdk = 35
@@ -56,6 +63,10 @@ android {
         buildConfig = true
         compose = true
     }
+    testOptions {
+        // Ktor's Android logger calls android.util.Log, which is a stub in local unit tests.
+        unitTests.isReturnDefaultValues = true
+    }
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
@@ -81,11 +92,16 @@ dependencies {
     implementation(libs.bundles.koin)
 
     implementation(libs.bundles.ktor)
+
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.appcheck.playintegrity)
+    debugImplementation(libs.firebase.appcheck.debug)
     implementation(libs.room.runtime)
     implementation(libs.room.ktx)
     ksp(libs.room.compiler)
 
     testImplementation(libs.junit)
+    testImplementation(libs.ktor.client.mock)
 
     implementation(libs.androidx.navigation.compose)
 
