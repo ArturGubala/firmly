@@ -8,6 +8,9 @@ The project is not finished yet, there are many places that can be improved, but
 # Features
 Firmly is integrated with the **[CEIDG WEB API](https://dane.biznes.gov.pl/pl/portal/034872)** and allows the user to search, store and manage information about contractors. The app also stores recently visited but not saved contractors, and user can configure in settings how many recently visited contractors should be saved.
 
+## Backend
+The app does not call CEIDG directly. Requests go through a small Ktor backend (`server/`) that holds the CEIDG token, checks Firebase App Check, caches answers and keeps all users within CEIDG's rate limits. How to run and deploy it: **[deploy/README.md](deploy/README.md)**.
+
 ## Screenshots
 
 ![Screenshot showing home_screen](docs/images/firmly_main.png "Screenshot showing home screen screen")

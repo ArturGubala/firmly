@@ -31,3 +31,5 @@ google-services.json
 
 # Android Profiling
 *.hprof
+# Backend secrets on the server (see deploy/.env.example)
+deploy/.env

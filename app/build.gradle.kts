@@ -8,6 +8,13 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
+// Firebase (App Check) is configured by app/google-services.json from the Firebase console.
+// Without it the app still builds and runs, just without App Check (fine against a local
+// backend started with APPCHECK_ENFORCE=false).
+if (file("google-services.json").exists()) {
+    apply(plugin = libs.plugins.google.services.get().pluginId)
+}
+
 android {
     namespace = "com.example.firmly"
     compileSdk = 35
@@ -22,21 +29,25 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // The app talks only to our backend (:server), which holds the CEIDG token.
+    // URLs can be overridden in local.properties (API_BASE_URL_DEBUG / API_BASE_URL_RELEASE).
+    val localProperties = gradleLocalProperties(rootDir, providers)
+
     buildTypes {
         debug {
-            val apiKey = gradleLocalProperties(rootDir, providers).getProperty("API_KEY")
-            buildConfigField("String", "API_KEY", "\"$apiKey\"")
-            buildConfigField("String", "BASE_URL", "\"https://dane.biznes.gov.pl/api/ceidg/v3/\"")
+            // 10.0.2.2 is the host machine as seen from the Android emulator (./gradlew :server:run).
+            val baseUrl = localProperties.getProperty("API_BASE_URL_DEBUG") ?: "http://10.0.2.2:8080/v1/"
+            buildConfigField("String", "BASE_URL", "\"$baseUrl\"")
         }
         release {
-            val apiKey = gradleLocalProperties(rootDir, providers).getProperty("API_KEY")
+            // TODO: replace with the real domain of the backend before publishing.
+            val baseUrl = localProperties.getProperty("API_BASE_URL_RELEASE") ?: "https://api.firmly.invalid/v1/"
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            buildConfigField("String", "API_KEY", "\"$apiKey\"")
-            buildConfigField("String", "BASE_URL", "\"https://dane.biznes.gov.pl/api/ceidg/v3/\"")
+            buildConfigField("String", "BASE_URL", "\"$baseUrl\"")
             signingConfig = signingConfigs.getByName("debug")
         }
     }
@@ -51,6 +62,10 @@ android {
     buildFeatures {
         buildConfig = true
         compose = true
+    }
+    testOptions {
+        // Ktor's Android logger calls android.util.Log, which is a stub in local unit tests.
+        unitTests.isReturnDefaultValues = true
     }
     packaging {
         resources {
@@ -77,11 +92,16 @@ dependencies {
     implementation(libs.bundles.koin)
 
     implementation(libs.bundles.ktor)
+
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.appcheck.playintegrity)
+    debugImplementation(libs.firebase.appcheck.debug)
     implementation(libs.room.runtime)
     implementation(libs.room.ktx)
     ksp(libs.room.compiler)
 
     testImplementation(libs.junit)
+    testImplementation(libs.ktor.client.mock)
 
     implementation(libs.androidx.navigation.compose)
 
