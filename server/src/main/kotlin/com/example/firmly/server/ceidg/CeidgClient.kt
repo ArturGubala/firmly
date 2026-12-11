@@ -86,11 +86,12 @@ class CeidgClient(
 
     companion object {
         /** HTTP client for CEIDG. No Logging plugin on purpose: it would print the Authorization header. */
-        fun httpClient(engine: HttpClientEngine = CIO.create()): HttpClient = HttpClient(engine) {
+        fun httpClient(engine: HttpClientEngine = CIO.create { requestTimeout = 30_000 }): HttpClient = HttpClient(engine) {
             expectSuccess = false
             install(HttpTimeout) {
                 connectTimeoutMillis = 5_000
-                requestTimeoutMillis = 15_000
+                // CEIDG is slow: a search can take about 15 s.
+                requestTimeoutMillis = 30_000
             }
         }
     }
