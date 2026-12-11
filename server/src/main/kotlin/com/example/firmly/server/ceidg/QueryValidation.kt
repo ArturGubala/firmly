@@ -53,7 +53,8 @@ object QueryValidator {
         "dataod" to pattern(DATE),
         "datado" to pattern(DATE),
         "status" to pattern(STATUS),
-        "page" to number(1..10_000),
+        // CEIDG numbers pages from 0: page=1 is the second page.
+        "page" to number(0..10_000),
         "limit" to number(1..50),
     )
 

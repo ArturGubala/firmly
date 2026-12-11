@@ -35,6 +35,12 @@ class QueryValidatorTest {
     }
 
     @Test
+    fun `page 0 is accepted, as CEIDG numbers pages from 0`() {
+        val query = assertIs<QueryValidation.Valid>(search("nip" to listOf("1234567890"), "page" to listOf("0"))).query
+        assertEquals(listOf("nip" to "1234567890", "page" to "0"), query.params)
+    }
+
+    @Test
     fun `unknown parameter is rejected`() {
         val result = search("nip" to listOf("1234567890"), "foo" to listOf("1"))
         assertEquals("unknown parameter 'foo'", assertIs<QueryValidation.Invalid>(result).reason)
@@ -46,7 +52,7 @@ class QueryValidatorTest {
             "nip" to "123",
             "regon" to "12345678",
             "kod" to "00000",
-            "page" to "0",
+            "page" to "-1",
             "limit" to "500",
             "nazwa" to "a".repeat(201),
             "imie" to "Jan\u0000",
